@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:expenses/components/adaptative_button.dart';
+import 'package:expenses/components/adaptative_date_picker.dart';
+import 'package:expenses/components/adaptative_textfield.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TransactionForm extends StatefulWidget{
 
@@ -27,80 +29,54 @@ class _TransactionFormState extends State<TransactionForm> {
     widget.onSubmit(title, value, _selectedDate);
   }
 
-  _showDatePicker() {
-    showDatePicker(
-      context: context, 
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2019), 
-      lastDate: DateTime.now(),
-    ).then((pickedDate) {
-      if(pickedDate == null) {
-        return;
-      }
-      
-      setState(() {
-        _selectedDate = pickedDate;
-      });
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 5,
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          children: <Widget>[
-            TextField(
-              controller: _titleController,
-              onSubmitted: (_) => _submitForm(),
-              decoration: InputDecoration(
-                labelText: 'Título',
+    return SingleChildScrollView(
+      child: Card(
+        elevation: 5,
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: 10,
+            right: 10,
+            left: 10,
+            bottom: MediaQuery.viewInsetsOf(context).bottom + 10,
+          ),
+          child: Column(
+            children: <Widget>[
+              AdaptativeTextfield(
+                controller: _titleController, 
+                onSubmit: (_) => _submitForm(), 
+                label: 'Título',
               ),
-            ),
-            TextField(
-              controller: _valueController,
-              keyboardType: TextInputType.numberWithOptions(decimal: true),
-              onSubmitted: (_) => _submitForm(),
-              decoration: InputDecoration(
-                labelText: 'Valor (R\$)',
+              AdaptativeTextfield(
+                controller: _valueController, 
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                onSubmit: (_) => _submitForm(), 
+                label: 'Valor (R\$)',
               ),
-            ),
-            Container(
-              height: 70,
-              child: Row(
+              AdaptativeDatePicker(
+                selectedDate: _selectedDate,
+                onDateChanged: (newDate) {
+                  setState(() {
+                    _selectedDate = newDate;
+                  });
+                },
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Expanded(
-                    child: Text('Data Selecionada: ${DateFormat('dd/MM/y').format(_selectedDate)}',
-                    ),
-                  ),
-                  TextButton(
-                    child: Text(
-                      'Selecionar data',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    onPressed: _showDatePicker, 
-                    )
-                ],
-              ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Container(
-                  margin: EdgeInsets.only(top: 20),
-                  child: ElevatedButton(
+                  Container(
+                    margin: EdgeInsets.only(top: 20),
                     child: 
-                      Text('Nova Transação'),
-                    onPressed: _submitForm,
+                    AdaptativeButton(
+                      label: 'Nova Transação', 
+                      onPressed: _submitForm
+                    ) 
                   ),
-                ),
-              ],
-            ) 
-          ],
+                ],
+              ) 
+            ],
+          ),
         ),
       ),
     );
