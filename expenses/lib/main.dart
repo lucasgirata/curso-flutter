@@ -75,7 +75,7 @@ class _MyHomePageState extends State<MyHomePage> {
         return TransactionForm(_addTransaction);
       },
     );
-  }
+  } 
 
   _addTransaction(String title, double value, DateTime date) {
     final newTransaction = Transaction(
