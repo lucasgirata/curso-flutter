@@ -2,8 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meals/components/main_drawer.dart';
 import 'package:meals/screens/categories_screen.dart';
 import 'package:meals/screens/favorite_screen.dart';
+import 'package:meals/models/meal.dart';
 
 class TabsScreen extends StatefulWidget {
+
+  final List<Meal> favoriteMeals;
+
+  const TabsScreen(this.favoriteMeals);
+
   @override
   State<TabsScreen> createState() => _TabsScreenState();
 }
@@ -11,10 +17,16 @@ class TabsScreen extends StatefulWidget {
 class _TabsScreenState extends State<TabsScreen> {
 
   int _selectedScreenIndex = 0;
-  final List<Map<String, Object>> _screens = [
+  late List<Map<String, Object>> _screens;
+
+  @override
+  void initState () {
+    super.initState();
+    _screens = [
     {'title': 'Lista de Categorias', 'screen': CategoriesScreen()},
-    {'title': 'Meus Favoritos', 'screen': FavoriteScreen()},
-  ];
+    {'title': 'Meus Favoritos', 'screen': FavoriteScreen(widget.favoriteMeals)},
+    ];
+  }
 
   _selectScreen(int index) {
     setState(() {
