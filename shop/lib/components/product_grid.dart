@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:shop/components/product_item.dart';
+import 'package:shop/components/product_grid_item.dart';
 import 'package:shop/models/product.dart';
 import 'package:provider/provider.dart';
 import 'package:shop/models/product_list.dart';
 
-class ProductGrid extends StatelessWidget {
+class ProductGridItem extends StatelessWidget {
 
   final bool showFavoriteOnly;
 
-  ProductGrid(this.showFavoriteOnly);
+  ProductGridItem(this.showFavoriteOnly);
 
 
   @override

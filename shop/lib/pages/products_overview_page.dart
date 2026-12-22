@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:shop/components/app_drawer.dart';
 import 'package:shop/components/product_grid.dart';
+import 'package:shop/models/cart.dart';
+import 'package:shop/utils/app_routes.dart';
 
 enum FilterOptions {
   Favorite,
@@ -43,9 +47,23 @@ class _ProductsOverviewPageState extends State<ProductsOverviewPage> {
               });
             },
           ),
+          Consumer<Cart>(
+            builder: (context, cart, child) => Badge.count(
+              count: cart.itemsCount,
+              alignment: Alignment.topLeft,
+              child: child,
+            ),
+            child: IconButton(
+              onPressed: () {
+                Navigator.of(context).pushNamed(AppRoutes.CART);
+              }, 
+              icon: Icon(Icons.shopping_cart),
+            ),
+          ),
         ],
       ),
-      body: ProductGrid(_showFavoriteOnly),
+      body: ProductGridItem(_showFavoriteOnly),
+      drawer: AppDrawer(),
     );
   }
 }
