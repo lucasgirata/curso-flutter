@@ -31,6 +31,29 @@ class CartItemWidget extends StatelessWidget {
           vertical: 4,
         ),
       ),
+      confirmDismiss: (_) {
+        return showDialog(
+          context: context, 
+          builder: (context) => AlertDialog(
+            title: Text('Tem Certeza?'),
+            content: Text('Deseja remover o item do carrinho?'),
+            actions: [
+              TextButton(
+                child: Text('Não'),
+                onPressed: () {
+                  Navigator.of(context).pop(false);
+                }, 
+              ),
+              TextButton(
+                child: Text('Sim'),
+                onPressed: () {
+                  Navigator.of(context).pop(true);
+                }, 
+              ),
+            ],
+          )
+        );
+      },
       onDismissed: (direction) {
         Provider.of<Cart>(
           context,
