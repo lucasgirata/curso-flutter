@@ -18,14 +18,14 @@ class HabitsApp extends StatelessWidget {
         useMaterial3: false,
         appBarTheme: AppBarTheme(
           titleTextStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          backgroundColor: const Color.fromARGB(255, 192, 221, 242),
-          foregroundColor: Theme.of(context).colorScheme.onSecondaryFixed,
+          backgroundColor: Colors.deepPurple,
+          foregroundColor: Colors.white,
         ),
         colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color.fromARGB(255, 192, 221, 242),
-            primary: const Color.fromARGB(255, 192, 221, 242),
-            secondary: Colors.black,
-            error: const Color.fromARGB(255, 189, 37, 26)
+            seedColor: Colors.deepPurple,
+            primary: Colors.deepPurple,
+            secondary: const Color.fromARGB(255, 209, 185, 249),
+            error: const Color.fromARGB(255, 189, 37, 26),
           ),
         textTheme: ThemeData.light().textTheme.copyWith(
           titleLarge: TextStyle(
@@ -67,18 +67,28 @@ class _MyHomePageState extends State<MyHomePage> {
               middle: Text(
                 'Meus Hábitos',
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSecondaryFixed,
+                  color: Colors.white,
                 ),
               ),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                CupertinoIcons.add
-              ]),
+                GestureDetector(
+                  child: Icon(Icons.add),
+                )
+              ]
+            ),
             ),
             child: SafeArea(child: HabitList(habit_list: _habitsList)),
           )
         : Scaffold(
-            appBar: AppBar(title: Text('Meus Hábitos')),
-            body: SafeArea(child: HabitList(habit_list: _habitsList)),
+            appBar: AppBar(
+              title: Text('Meus Hábitos'),
+
+            ),
+            body: SafeArea(
+              child: HabitList(
+                habit_list: _habitsList
+              )
+            ),
             floatingActionButton: Platform.isIOS
             ? Container()
             : FloatingActionButton(

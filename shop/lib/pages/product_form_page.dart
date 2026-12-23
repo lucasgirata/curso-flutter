@@ -22,6 +22,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
     final formData = Map<String, Object>();
 
+    bool _isLoading = false;
+
     void updateImage() {
       setState(() {});
     }
@@ -35,7 +37,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
       return isValidUrl && endsWithFile;
     }
 
-    void _submitForm() {
+    Future <void> _submitForm() async {
       final isValid = formKey.currentState?.validate() ?? false;
 
       if(!isValid) {
@@ -44,13 +46,36 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
       formKey.currentState?.save();
 
-      Provider.of<ProductList>(
+      setState(() {
+        _isLoading = true;
+      });
+
+      try {
+        await Provider.of<ProductList>(
         context,
         listen: false,
-      ).saveProduct(formData);
-      Navigator.of(context).pop();
-    }
+        ).saveProduct(formData);
 
+        Navigator.of(context).pop();
+      } catch(error) {
+        await showDialog(
+          context: context, 
+          builder: (context) => AlertDialog(
+            title: Text('Ocorreu um erro'),
+            content: Text('Ocorreu um erro para salvar o produto'),
+            actions: [
+              TextButton(
+                child: Text('Ok'),
+                onPressed: () => Navigator.of(context).pop(), 
+              ),
+            ],
+          ),
+        );
+      }
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  
     @override
     void initState() {
       super.initState();
@@ -86,7 +111,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
       imageUrlFocus.dispose();
     }
 
-
     return Scaffold(
       appBar: AppBar(
         title: Text('Formulário de Produto'),
@@ -97,7 +121,11 @@ class _ProductFormPageState extends State<ProductFormPage> {
           )
         ],
       ),
-      body: Padding(
+      body: _isLoading 
+        ? Center(
+          child: CircularProgressIndicator(),
+        ) 
+        : Padding(
         padding: const EdgeInsets.all(15),
         child: Form(
           key: formKey,

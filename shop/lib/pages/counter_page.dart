@@ -13,7 +13,10 @@ class _CounterPageState extends State<CounterPage> {
     final provider = CounterProvider.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text('Exemplo Contador')),
+      appBar: AppBar(
+        title: Text('Exemplo Contador'), 
+        backgroundColor: Theme.of(context).colorScheme.primary,
+      ),
       body: Column(
         children: [
           Text(provider?.state.value.toString() ?? '0'),
