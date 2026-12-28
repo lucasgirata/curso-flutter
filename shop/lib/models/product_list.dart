@@ -56,23 +56,28 @@ class ProductList with ChangeNotifier{
 
   Future <void> updateProduct(Product product) async {
     int index = _items.indexWhere((p) => p.id == product.id);
+    if(index < 0) return;
 
-    if(index >= 0) {
-      await http.patch(
-        Uri.parse('${Constants.PRODUCT_BASE_URL}.json'),
-        body: jsonEncode({
-          'name': product.name,
-          'description': product.description,
-          'price': product.price,
-          'imageUrl': product.imageUrl,
-          'isFavorite': product.isFavorite,
-        })
+    final response = await http.patch(
+      Uri.parse('${Constants.PRODUCT_BASE_URL}/${product.id}.json'),
+      body: jsonEncode({
+        'name': product.name,
+        'description': product.description,
+        'price': product.price,
+        'imageUrl': product.imageUrl,
+      })
+    );
+
+    if(response.statusCode >= 400) {
+      throw HttpException(
+        message: 'Não foi possível atualizar o produto', 
+        statusCode: response.statusCode,
       );
-      _items[index] = product;
-      notifyListeners();
     }
 
-    return Future.value();
+    product.isFavorite = _items[index].isFavorite;
+    _items[index] = product;
+    notifyListeners();
   }
 
   dynamic removeProduct(Product product) async {
@@ -134,9 +139,9 @@ class ProductList with ChangeNotifier{
           id: productId, 
           name: productData['name'], 
           description: productData['description'], 
-          price: productData['price'], 
+          price: (productData['price'] as num).toDouble(), 
           imageUrl: productData['imageUrl'],
-          isFavorite: productData['isFavorite'],
+          isFavorite: productData['isFavorite'] ?? false,
         ),
       );
     });

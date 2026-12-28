@@ -9,105 +9,105 @@ class ProductFormPage extends StatefulWidget {
 }
 
 class _ProductFormPageState extends State<ProductFormPage> {
+
+  final priceFocus = FocusNode();
+  final descriptionFocus = FocusNode();
+
+  final imageUrlFocus = FocusNode();
+  final imageUrlController = TextEditingController();
+
+  final formKey = GlobalKey<FormState>();
+
+  final formData = Map<String, Object>();
+
+  bool _isLoading = false;
+
+  void updateImage() {
+    setState(() {});
+  }
+
+  bool isValidImageUrl(String url) {
+    bool isValidUrl = Uri.tryParse(url)?.hasAbsolutePath ?? false;
+    bool endsWithFile = url.toLowerCase().endsWith('.png') ||
+      url.toLowerCase().endsWith('.jpg') ||
+      url.toLowerCase().endsWith('.jpeg');
+
+    return isValidUrl && endsWithFile;
+  }
+
+  Future <void> submitForm() async {
+    final isValid = formKey.currentState?.validate() ?? false;
+
+    if(!isValid) {
+      return;
+    }
+
+    formKey.currentState?.save();
+
+    setState(() => _isLoading = true);
+
+    try {
+      await Provider.of<ProductList>(
+      context,
+      listen: false,
+      ).saveProduct(formData);
+
+      Navigator.of(context).pop();
+
+    } catch(error) {
+      await showDialog(
+        context: context, 
+        builder: (context) => AlertDialog(
+          title: Text('Ocorreu um erro'),
+          content: Text('Ocorreu um erro para salvar o produto'),
+          actions: [
+            TextButton(
+              child: Text('Ok'),
+              onPressed: () => Navigator.of(context).pop(), 
+            ),
+          ],
+        ),
+      );
+    } 
+    finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  void initState() {
+    super.initState();
+    imageUrlFocus.addListener(updateImage);
+  }
+
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if(formData.isEmpty) {
+      final arg = ModalRoute.of(context)?.settings.arguments;
+
+      if(arg != null) {
+        final product = arg as Product;
+        formData['id'] = product.id;
+        formData['name'] = product.name;
+        formData['price'] = product.price;
+        formData['description'] = product.description;
+        formData['imageUrl'] = product.imageUrl;
+
+        imageUrlController.text = product.imageUrl;
+      }
+    }
+  }
+
+  void dispose() {
+    priceFocus.dispose();
+    descriptionFocus.dispose();
+    imageUrlFocus.removeListener(updateImage);
+    imageUrlFocus.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-
-    final priceFocus = FocusNode();
-    final descriptionFocus = FocusNode();
-
-    final imageUrlFocus = FocusNode();
-    final imageUrlController = TextEditingController();
-
-    final formKey = GlobalKey<FormState>();
-
-    final formData = Map<String, Object>();
-
-    bool _isLoading = false;
-
-    void updateImage() {
-      setState(() {});
-    }
-
-    bool isValidImageUrl(String url) {
-      bool isValidUrl = Uri.tryParse(url)?.hasAbsolutePath ?? false;
-      bool endsWithFile = url.toLowerCase().endsWith('.png') ||
-        url.toLowerCase().endsWith('.jpg') ||
-        url.toLowerCase().endsWith('.jpeg');
-
-      return isValidUrl && endsWithFile;
-    }
-
-    Future <void> submitForm() async {
-      final isValid = formKey.currentState?.validate() ?? false;
-
-      if(!isValid) {
-        return;
-      }
-
-      formKey.currentState?.save();
-
-      setState(() => _isLoading = true);
-
-      try {
-        await Provider.of<ProductList>(
-        context,
-        listen: false,
-        ).saveProduct(formData);
-
-        Navigator.of(context).pop();
-
-      } catch(error) {
-        await showDialog(
-          context: context, 
-          builder: (context) => AlertDialog(
-            title: Text('Ocorreu um erro'),
-            content: Text('Ocorreu um erro para salvar o produto'),
-            actions: [
-              TextButton(
-                child: Text('Ok'),
-                onPressed: () => Navigator.of(context).pop(), 
-              ),
-            ],
-          ),
-        );
-      } 
-      finally {
-        setState(() => _isLoading = false);
-      }
-    }
-  
-    void initState() {
-      super.initState();
-      imageUrlFocus.addListener(updateImage);
-    }
-
-    void didChangeDependencies() {
-      super.didChangeDependencies();
-
-      if(formData.isEmpty) {
-        final arg = ModalRoute.of(context)?.settings.arguments;
-
-        if(arg != null) {
-          final product = arg as Product;
-          formData['id'] = product.id;
-          formData['name'] = product.name;
-          formData['price'] = product.price;
-          formData['description'] = product.description;
-          formData['imageUrl'] = product.imageUrl;
-
-          imageUrlController.text = product.imageUrl;
-        }
-      }
-    }
-
-    void dispose() {
-      super.dispose();
-      priceFocus.dispose();
-      descriptionFocus.dispose();
-      imageUrlFocus.removeListener(updateImage);
-      imageUrlFocus.dispose();
-    }
-
     return Scaffold(
       appBar: AppBar(
         title: Text('Formulário de Produto'),

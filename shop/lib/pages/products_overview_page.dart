@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shop/components/app_drawer.dart';
 import 'package:shop/components/product_grid.dart';
 import 'package:shop/models/cart.dart';
+import 'package:shop/models/product_list.dart';
 import 'package:shop/utils/app_routes.dart';
 
 enum FilterOptions {
@@ -23,14 +24,17 @@ class _ProductsOverviewPageState extends State<ProductsOverviewPage> {
   @override
   void initState() {
     super.initState();
-    // Provider.of<ProductList>(
-    //   context, 
-    //   listen: false,
-    // ).loadProducts().then((value) {
-      setState(() {
-        _isLoading = false;
-      });
-    // });
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      await context.read<ProductList>().loadProducts();
+    } catch (error) {
+      debugPrint('Erro ao carregar $error');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override

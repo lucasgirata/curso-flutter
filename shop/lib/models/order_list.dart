@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:http/http.dart' as http;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:shop/exceptions/http_exception.dart';
 import 'package:shop/models/cart_item.dart';
 import 'package:shop/models/order.dart';
 import 'package:shop/models/cart.dart';
@@ -30,14 +31,14 @@ class OrderList with ChangeNotifier{
         Order(
           id: orderId, 
           date: DateTime.parse(orderData['date']), 
-          total: orderData['total'],
+          total: (orderData['total'] as num).toDouble(),
           products: (orderData['products'] as List<dynamic>).map((item) {
             return CartItem(
               id: item['id'],
               productId: item['productId'],
               name: item['name'],
-              quantity: item['name'],
-              price: item['price'],
+              quantity: item['quantity'],
+              price: (item['price'] as num).toDouble(),
             );
           }).toList(),
         ),
@@ -48,8 +49,8 @@ class OrderList with ChangeNotifier{
 
   Future<void> addOrder(Cart cart) async {
     final date = DateTime.now();
-    await http.post(
-      Uri.parse('${Constants.ORDER_BASE_URL}'),
+    final response = await http.post(
+      Uri.parse('${Constants.ORDER_BASE_URL}.json'),
       body: jsonEncode(
         {
           'total': cart.totalAmount,
@@ -67,6 +68,13 @@ class OrderList with ChangeNotifier{
       ),
     );
 
+    if(response.statusCode >= 400) {
+      throw HttpException(
+        message: 'Não foi possível salvar o pedido', 
+        statusCode: response.statusCode,
+      );
+    }
+
     _items.insert(
       0, 
       Order(
@@ -75,5 +83,6 @@ class OrderList with ChangeNotifier{
         products: cart.items.values.toList(), 
         date: DateTime.now())
     );
+    notifyListeners();
   }
 }
