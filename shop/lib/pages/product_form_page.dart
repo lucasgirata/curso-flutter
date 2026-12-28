@@ -37,7 +37,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
       return isValidUrl && endsWithFile;
     }
 
-    Future <void> _submitForm() async {
+    Future <void> submitForm() async {
       final isValid = formKey.currentState?.validate() ?? false;
 
       if(!isValid) {
@@ -46,9 +46,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
       formKey.currentState?.save();
 
-      setState(() {
-        _isLoading = true;
-      });
+      setState(() => _isLoading = true);
 
       try {
         await Provider.of<ProductList>(
@@ -57,6 +55,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
         ).saveProduct(formData);
 
         Navigator.of(context).pop();
+
       } catch(error) {
         await showDialog(
           context: context, 
@@ -71,18 +70,17 @@ class _ProductFormPageState extends State<ProductFormPage> {
             ],
           ),
         );
+      } 
+      finally {
+        setState(() => _isLoading = false);
       }
-    } finally {
-      setState(() => _isLoading = false);
     }
   
-    @override
     void initState() {
       super.initState();
       imageUrlFocus.addListener(updateImage);
     }
 
-    @override 
     void didChangeDependencies() {
       super.didChangeDependencies();
 
@@ -102,7 +100,6 @@ class _ProductFormPageState extends State<ProductFormPage> {
       }
     }
 
-    @override
     void dispose() {
       super.dispose();
       priceFocus.dispose();
@@ -116,7 +113,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
         title: Text('Formulário de Produto'),
         actions: [
           IconButton(
-            onPressed: _submitForm, 
+            onPressed: submitForm, 
             icon: Icon(Icons.save),
           )
         ],
@@ -214,7 +211,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                       textInputAction: TextInputAction.done,
                       keyboardType: TextInputType.url,
                       controller: imageUrlController,
-                      onFieldSubmitted: (_) => _submitForm(),
+                      onFieldSubmitted: (_) => submitForm(),
                       onSaved: (imageUrl) => formData['imageUrl'] = imageUrl ?? '',
                       validator: (_imageUrl) {
                         final imageUrl = _imageUrl ?? '';

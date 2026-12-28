@@ -18,6 +18,20 @@ class ProductsOverviewPage extends StatefulWidget {
 class _ProductsOverviewPageState extends State<ProductsOverviewPage> {
   
   bool _showFavoriteOnly = false;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // Provider.of<ProductList>(
+    //   context, 
+    //   listen: false,
+    // ).loadProducts().then((value) {
+      setState(() {
+        _isLoading = false;
+      });
+    // });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +76,9 @@ class _ProductsOverviewPageState extends State<ProductsOverviewPage> {
           ),
         ],
       ),
-      body: ProductGridItem(_showFavoriteOnly),
+      body: _isLoading 
+      ? Center( child: CircularProgressIndicator())
+      : ProductGridItem(_showFavoriteOnly),
       drawer: AppDrawer(),
     );
   }

@@ -1,14 +1,15 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:shop/data/dummy_data.dart';
+import 'package:shop/exceptions/http_exception.dart';
 import 'package:shop/models/product.dart';
 import 'package:http/http.dart' as http;
 import 'dart:math';
 
+import 'package:shop/utils/constants.dart';
+
 class ProductList with ChangeNotifier{
-  final _baseUrl = 'https://shop-6f7a3-default-rtdb.firebaseio.com';
-  final List<Product> _items = dummyProducts;
+  final List<Product> _items = [];
   
   // bool _showFavoriteOnly = false;
 
@@ -27,7 +28,7 @@ class ProductList with ChangeNotifier{
 
   Future<void> addProduct(Product product) async {
     final response = await http.post(
-      Uri.parse('$_baseUrl/products.json'),
+      Uri.parse('${Constants.PRODUCT_BASE_URL}.json'),
       body: jsonEncode({
         'name': product.name,
         'description': product.description,
@@ -37,7 +38,9 @@ class ProductList with ChangeNotifier{
       })
     );
 
-    final id = jsonDecode(response.body)['name'];
+    final responseData = jsonDecode(response.body);
+    final id = responseData['name'] as String;
+
     _items.add(
       Product(
         id: id, 
@@ -51,10 +54,20 @@ class ProductList with ChangeNotifier{
     notifyListeners();
   }
 
-  Future <void> updateProduct(Product product) {
+  Future <void> updateProduct(Product product) async {
     int index = _items.indexWhere((p) => p.id == product.id);
 
     if(index >= 0) {
+      await http.patch(
+        Uri.parse('${Constants.PRODUCT_BASE_URL}.json'),
+        body: jsonEncode({
+          'name': product.name,
+          'description': product.description,
+          'price': product.price,
+          'imageUrl': product.imageUrl,
+          'isFavorite': product.isFavorite,
+        })
+      );
       _items[index] = product;
       notifyListeners();
     }
@@ -62,12 +75,26 @@ class ProductList with ChangeNotifier{
     return Future.value();
   }
 
-  void removeProduct(Product product) {
+  dynamic removeProduct(Product product) async {
     int index = _items.indexWhere((p) => p.id == product.id);
 
     if(index >= 0) {
-      _items.removeWhere((p) => p.id == product.id);
+      final product = _items[index];
+      _items.remove(product);
       notifyListeners();
+      
+      final response = await http.delete(
+        Uri.parse('${Constants.PRODUCT_BASE_URL}/${product.id}.json'),
+      );
+
+      if(response.statusCode >= 400) {
+        _items.insert(index, product);
+        notifyListeners();
+        throw HttpException(
+          message: 'Não foi possivel excluir o produto', 
+          statusCode: response.statusCode,
+        );
+      }
     }
   }
 
@@ -94,6 +121,26 @@ class ProductList with ChangeNotifier{
 
   int get itemsCount {
     return _items.length;
+  }
+
+  Future<void> loadProducts() async {
+    _items.clear();
+    final response = await http.get(Uri.parse('${Constants.PRODUCT_BASE_URL}.json'));
+    if(response.body == 'null') return;
+    Map<String, dynamic> data = jsonDecode(response.body);
+    data.forEach((productId, productData) {
+      _items.add(
+        Product(
+          id: productId, 
+          name: productData['name'], 
+          description: productData['description'], 
+          price: productData['price'], 
+          imageUrl: productData['imageUrl'],
+          isFavorite: productData['isFavorite'],
+        ),
+      );
+    });
+    notifyListeners();
   }
 }
 

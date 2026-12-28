@@ -47,22 +47,7 @@ class CartPage extends StatelessWidget {
                     ),
                   ),
                   Spacer(),
-                  TextButton(
-                    child: Text('Comprar'),
-                    style: TextButton.styleFrom(
-                      textStyle: TextStyle(
-                        color: Theme.of(context).colorScheme.primary,
-                      )
-                    ),
-                    onPressed: () {
-                      Provider.of<OrderList>(
-                        context, 
-                        listen: false
-                      ).addOrder(cart);
-
-                      cart.clear();
-                    }, 
-                  )
+                  CartButton(cart)
                 ],
               ),
             ),
@@ -82,6 +67,47 @@ class CartPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class CartButton extends StatefulWidget {
+
+  final Cart cart;
+
+  CartButton(this.cart);
+
+  @override
+  State<CartButton> createState() => _CartButtonState();
+}
+
+class _CartButtonState extends State<CartButton> {
+  bool _isLoading = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return _isLoading 
+    ? CircularProgressIndicator()
+    : TextButton(
+      child: Text('Comprar'),
+      style: TextButton.styleFrom(
+        textStyle: TextStyle(
+          color: Theme.of(context).colorScheme.primary,
+        )
+      ),
+      onPressed: widget.cart.itemsCount == 0 
+      ? null
+      : () async {
+        setState(() => _isLoading = true);
+
+        await Provider.of<OrderList>(
+          context, 
+          listen: false
+        ).addOrder(widget.cart);
+    
+        setState(() => _isLoading = false);
+        widget.cart.clear();
+      }, 
     );
   }
 }
