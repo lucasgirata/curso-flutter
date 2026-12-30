@@ -3,19 +3,25 @@ import 'package:habits/components/habit_item.dart';
 import 'package:habits/models/habit.dart';
 
 class HabitList extends StatelessWidget {
-  final List<Habit> _habit_list;
+  final List<Habit> _habitList;
+  final void Function(String) _onDelete;
+  final void Function(String, bool)? _onComplete;
 
-  HabitList({required this._habit_list});
+  HabitList({
+    required this._habitList,
+    required this._onDelete,
+    this._onComplete,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.symmetric(vertical: 40),
       child: ListView.builder(
-        itemCount: _habit_list.length,
+        itemCount: _habitList.length,
         itemBuilder: (context, index) {
-          final habit = _habit_list[index];
-          return HabitItem(habit);
+          final habit = _habitList[index];
+          return HabitItem(habit: habit, onDelete: _onDelete, onComplete: _onComplete,);
         },
       ),
     );
