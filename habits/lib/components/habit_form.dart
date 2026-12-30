@@ -1,12 +1,17 @@
 import 'package:habits/components/adaptative_button.dart';
 import 'package:habits/components/adaptative_textfield.dart';
+import 'package:habits/models/habit.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HabitForm extends StatefulWidget {
 
+  final Habit? habit;
   final void Function(String, String) onSubmit;
 
-  HabitForm(this.onSubmit);
+  HabitForm({
+    required this.onSubmit, 
+    this.habit,
+  });
 
   @override
   State<HabitForm> createState() => _HabitFormState();
@@ -29,6 +34,16 @@ class _HabitFormState extends State<HabitForm> {
   }
 
   @override
+  void initState() {
+    super.initState();
+
+    if(widget.habit != null) {
+      _titleController.text = widget.habit!.title;
+      _descriptionController.text = widget.habit!.description;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       child: Card(
@@ -42,11 +57,25 @@ class _HabitFormState extends State<HabitForm> {
           ),
           child: Column(
             children: <Widget>[
+              Row(
+                children: [
+                  Text(
+                    widget.habit == null 
+                    ? 'Novo Hábito'
+                    : 'Editar Hábito',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.primary
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 25),
               AdaptativeTextfield(
                 controller: _titleController, 
                 onSubmit: (_) => _submitForm(), 
                 label: 'Hábito',
                 keyboardType: TextInputType.phone,
+
               ),
               AdaptativeTextfield(
                 controller: _descriptionController, 
@@ -60,7 +89,7 @@ class _HabitFormState extends State<HabitForm> {
                   Container(
                     margin: EdgeInsets.only(top: 20),
                     child: AdaptativeButton(
-                      label: 'Novo hábito', 
+                      label: 'Confirmar', 
                       onPressed: _submitForm
                     ),
                   )

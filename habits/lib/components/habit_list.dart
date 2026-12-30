@@ -5,11 +5,13 @@ import 'package:habits/models/habit.dart';
 class HabitList extends StatelessWidget {
   final List<Habit> _habitList;
   final void Function(String) _onDelete;
+  final void Function(Habit) _onEdit;
   final void Function(String, bool)? _onComplete;
 
   HabitList({
     required this._habitList,
     required this._onDelete,
+    required this._onEdit,
     this._onComplete,
   });
 
@@ -21,7 +23,7 @@ class HabitList extends StatelessWidget {
         itemCount: _habitList.length,
         itemBuilder: (context, index) {
           final habit = _habitList[index];
-          return HabitItem(habit: habit, onDelete: _onDelete, onComplete: _onComplete,);
+          return HabitItem(habit: habit, onDelete: _onDelete, onComplete: _onComplete, onEdit: _onEdit,);
         },
       ),
     );

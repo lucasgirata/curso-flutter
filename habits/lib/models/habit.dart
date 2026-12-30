@@ -1,7 +1,7 @@
 class Habit {
   final String id;
-  final String title;
-  final String description;
+  String title;
+  String description;
   bool isCompleted;
 
   Habit({

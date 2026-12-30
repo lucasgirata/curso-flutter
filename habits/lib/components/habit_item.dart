@@ -8,10 +8,12 @@ class HabitItem extends StatefulWidget {
   final Habit habit;
   final void Function(String) onDelete;
   final void Function(String, bool)? onComplete;
+  final void Function(Habit) onEdit;
 
   HabitItem({
     required this.habit,
     required this.onDelete,
+    required this.onEdit,
     this.onComplete,
   });
 
@@ -97,15 +99,52 @@ class _HabitItemState extends State<HabitItem> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        style: Theme.of(context).textTheme.titleLarge,
-                        widget.habit.title,
-                      ),
-                      Text(widget.habit.isCompleted ? 'Completo' : 'Incompleto'),
-                    ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          style: Theme.of(context).textTheme.titleLarge,
+                          widget.habit.title,
+                        ),
+                        SizedBox(height: 10),
+                        Text(widget.habit.description),
+                        SizedBox(height: 20),
+                        widget.habit.isCompleted
+                        ? Row(
+                          children: [
+                            Text(
+                              'Status: ',
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.primary
+                              ),
+                            ),
+                            Text(
+                              'Completo',
+                              style: TextStyle(
+                                color: Colors.black
+                              ),
+                            ),
+                          ],
+                        )
+                        : Row(
+                          children: [
+                            Text(
+                              'Status: ',
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.primary
+                              ),
+                            ),
+                            Text(
+                              'Incompleto',
+                              style: TextStyle(
+                                color: Colors.black45
+                              ),
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
                   ),
                   Platform.isIOS
                       ? CupertinoSwitch(
@@ -120,15 +159,30 @@ class _HabitItemState extends State<HabitItem> {
               ),
               Container(
                 margin: EdgeInsets.fromLTRB(0, 10, 0, 0),
-                child: TextButton.icon(
-                  onPressed: _confirmDelete,
-                  label: Text('Excluir'),
-                  icon: Platform.isIOS
-                      ? Icon(CupertinoIcons.delete_solid)
-                      : Icon(Icons.delete),
-                  style: TextButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.error,
-                  ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children:[ 
+                    TextButton.icon(
+                      onPressed: () => widget.onEdit(widget.habit),
+                      label: Text('Editar'),
+                      icon: Platform.isIOS
+                          ? Icon(CupertinoIcons.pen)
+                          : Icon(Icons.edit),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: _confirmDelete,
+                      label: Text('Excluir'),
+                      icon: Platform.isIOS
+                          ? Icon(CupertinoIcons.delete_solid)
+                          : Icon(Icons.delete),
+                      style: TextButton.styleFrom(
+                        foregroundColor: const Color.fromARGB(255, 85, 80, 90)
+                      ),
+                    ),
+                  ]
                 ),
               ),
             ],
